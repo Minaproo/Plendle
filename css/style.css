@@ -1,0 +1,674 @@
+/*
+ * style.css: the look of the whole site.
+ *
+ * Colours are stored in variables (the lines starting with --) so that the
+ * colour themes below can change them all at once.
+ *
+ * All styling is in this file: the JavaScript files never set styles
+ * themselves, they only add classes and data- attributes that the rules
+ * here react to.
+ */
+
+/* ------------------------------------------------------------------------
+   Colours. These are the "blue" theme, used until js/settings.js has
+   applied the player's chosen theme.
+   ------------------------------------------------------------------------ */
+:root {
+  --bg: #121a26; /* page background */
+  --fg: #e8edf4; /* text */
+  --tile: #1b2636; /* empty tiles, cards, menu buttons */
+  --border: #3a4759; /* borders */
+  --key: #3a4759; /* keyboard keys and other buttons */
+  --correct: #2e9e5b; /* green: right letter, right place */
+  --present: #f0c000; /* yellow: right letter, wrong place */
+  --absent: #2c3645; /* grey: letter not in the answer */
+  color-scheme: dark;
+
+  /* Leave room for the notch and home bar on phones. */
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* ------------------------------------------------------------------------
+   Colour themes. js/settings.js puts the chosen theme's name in the
+   data-theme attribute of the <html> element, e.g. data-theme="green".
+   To add a theme: add a block here, a swatch colour in the "Theme
+   buttons" section below, the name to THEMES in js/settings.js, and a
+   text "theme_<name>" to each file in lang/.
+   The "blue" theme is the default colours in :root above.
+   ------------------------------------------------------------------------ */
+:root[data-theme="light"] {
+  --bg: #f5f7fa; --fg: #1a2433; --tile: #ffffff; --border: #c3ccd8; --key: #d5dce6; --absent: #6b7686;
+  color-scheme: light;
+}
+:root[data-theme="black"] {
+  --bg: #000000; --fg: #eeeeee; --tile: #111111; --border: #333333; --key: #2b2b2b; --absent: #222222;
+}
+:root[data-theme="green"] {
+  --bg: #0f2418; --fg: #e6f2ea; --tile: #173323; --border: #2f5a41; --key: #2f5a41; --absent: #1f3d2c;
+}
+:root[data-theme="purple"] {
+  --bg: #1e1530; --fg: #ece6f7; --tile: #2a1f42; --border: #4b3a72; --key: #4b3a72; --absent: #33284f;
+}
+:root[data-theme="red"] {
+  --bg: #2a1216; --fg: #f6e8ea; --tile: #3a1a20; --border: #66303a; --key: #66303a; --absent: #4a232b;
+}
+:root[data-theme="yellow"] {
+  --bg: #f6d94a; --fg: #2a2300; --tile: #fff3b0; --border: #d1b52c; --key: #e8cb3a; --absent: #8a7a2e;
+  color-scheme: light;
+}
+:root[data-theme="orange"] {
+  --bg: #2e1a08; --fg: #fbeedd; --tile: #3f2610; --border: #6e4519; --key: #6e4519; --absent: #4a2f14;
+}
+:root[data-theme="pink"] {
+  --bg: #fbe3ee; --fg: #3a1a2a; --tile: #ffffff; --border: #e5b4cb; --key: #f0c9da; --absent: #9a6f84;
+  color-scheme: light;
+}
+:root[data-theme="teal"] {
+  --bg: #0b2528; --fg: #e0f3f4; --tile: #123438; --border: #2a5a60; --key: #2a5a60; --absent: #1b3f43;
+}
+:root[data-theme="brown"] {
+  --bg: #2a1d14; --fg: #f5e9dd; --tile: #3a291c; --border: #66472f; --key: #66472f; --absent: #47321f;
+}
+:root[data-theme="gray"] {
+  --bg: #2b2b2e; --fg: #eeeeee; --tile: #38383c; --border: #55555a; --key: #55555a; --absent: #3f3f44;
+}
+:root[data-theme="sepia"] {
+  --bg: #f3ead7; --fg: #3a2f1c; --tile: #fff8e6; --border: #cdbf9f; --key: #dccfae; --absent: #8a7f6a;
+  color-scheme: light;
+}
+
+/* Colour-blind mode swaps green and yellow for blue and orange, which are
+   easier to tell apart for most kinds of colour blindness.
+   js/settings.js adds the colour-blind class to the <html> element. */
+:root.colour-blind {
+  --correct: #2c7bd6;
+  --present: #f0892b;
+}
+
+/* ------------------------------------------------------------------------
+   Basics
+   ------------------------------------------------------------------------ */
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* Anything with the hidden attribute is never shown. */
+[hidden] {
+  display: none !important;
+}
+
+/* The big headings of the three views. */
+#menu-title,
+#game-title,
+#settings-title {
+  margin: 0;
+  font-size: 1.5rem;
+  letter-spacing: 0.05em;
+}
+
+/* Base style for every button. Special buttons add to this further down. */
+button {
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  border: 0;
+  border-radius: 5px;
+  padding: 0;
+  background: var(--key);
+  color: var(--fg);
+}
+
+/* ------------------------------------------------------------------------
+   Error bar (shown when a game file contains a mistake)
+   ------------------------------------------------------------------------ */
+#error-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 99;
+  padding: 6px 10px;
+  background: #b00;
+  color: #fff;
+  font: 13px sans-serif;
+}
+
+/* ------------------------------------------------------------------------
+   Buttons in the top left corner (menu and back)
+   ------------------------------------------------------------------------ */
+.corner-button {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 6px);
+  z-index: 30;
+  width: 34px;
+  height: 34px;
+}
+
+#home-button {
+  left: 6px;
+}
+
+#back-button {
+  left: 46px;
+}
+
+/* ------------------------------------------------------------------------
+   VIEW 1: main menu
+   ------------------------------------------------------------------------ */
+#menu-view {
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 40px 16px;
+  text-align: center;
+}
+
+#menu-title {
+  line-height: 1.25;
+  margin-bottom: 18px;
+}
+
+.menu-button {
+  display: block;
+  width: 100%;
+  padding: 16px;
+  margin: 10px 0;
+  text-align: left;
+  font-size: 1.15rem;
+  border: 2px solid var(--border);
+  background: var(--tile);
+}
+
+/* The description under the game's name. */
+.menu-button small {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.8rem;
+  font-weight: 400;
+  opacity: 0.7;
+}
+
+/* ------------------------------------------------------------------------
+   VIEW 2: the game
+   ------------------------------------------------------------------------ */
+
+/* The game fills the screen height exactly, so nothing needs scrolling. */
+#game-view {
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 8px 12px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  overflow: hidden;
+}
+
+#game-title {
+  font-size: 1.25rem;
+}
+
+.subtitle {
+  margin: 0 0 4px;
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+
+/* Hide the subtitle on short screens to leave room for the board. */
+@media (max-height: 760px) {
+  .subtitle {
+    display: none;
+  }
+}
+
+#game-options {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  margin: 2px 0 4px;
+}
+
+#game-options select {
+  font: inherit;
+  font-size: 13px;
+  height: 30px;
+  min-width: 0;
+  max-width: 49%;
+  padding: 0 6px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--tile);
+  color: var(--fg);
+}
+
+#message {
+  min-height: 1.4em;
+  margin: 2px 0;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+/* The area that holds the grid and the side buttons.
+   container-type lets the grid below measure this area's size
+   (100cqw = its full width, 100cqh = its full height). */
+#board-area {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  container-type: size;
+  /* Room left for the side buttons: to the right of the grid... */
+  --side-room-x: 140px;
+  --side-room-y: 0px;
+}
+
+/* Side buttons sit to the right of the grid... */
+#side-buttons {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#side-buttons button {
+  height: 34px;
+  padding: 0 8px;
+  font-size: 0.7rem;
+}
+
+#next-button {
+  background: var(--correct);
+  color: #fff;
+}
+
+/* ...except in games with long words, where they go below the grid. */
+#board-area.wide {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  /* ...or below it. */
+  --side-room-x: 8px;
+  --side-room-y: 50px;
+}
+
+#board-area.wide #side-buttons {
+  position: static;
+  transform: none;
+  flex-direction: row;
+  margin-top: 8px;
+}
+
+/* The letter grid. The tiles are as big as possible so that the whole
+   grid fits in #board-area, but at least 20 and at most 56 pixels.
+   The height is divided by 9 (not by the number of rows) so that tiles
+   are the same size in every game.
+   --columns is the game's length setting, from the data-length attribute
+   that js/board.js puts on the grid (see the list below). */
+#grid {
+  --columns: 5;
+  --gap: 5px;
+  --tile-size: clamp(
+    20px,
+    min(
+      (100cqh - var(--side-room-y) - 40px) / 9,
+      (100cqw - var(--side-room-x) - (var(--columns) - 1) * var(--gap)) / var(--columns)
+    ),
+    56px
+  );
+  display: grid;
+  grid-auto-rows: var(--tile-size);
+  gap: var(--gap);
+  align-self: center;
+  font-size: calc(var(--tile-size) * 0.5);
+}
+
+/* Games can have 1 to 10 letters. For longer games, add a line here. */
+#grid[data-length="1"] { --columns: 1; }
+#grid[data-length="2"] { --columns: 2; }
+#grid[data-length="3"] { --columns: 3; }
+#grid[data-length="4"] { --columns: 4; }
+#grid[data-length="5"] { --columns: 5; }
+#grid[data-length="6"] { --columns: 6; }
+#grid[data-length="7"] { --columns: 7; }
+#grid[data-length="8"] { --columns: 8; }
+#grid[data-length="9"] { --columns: 9; }
+#grid[data-length="10"] { --columns: 10; }
+
+.grid-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--tile-size);
+  gap: var(--gap);
+  min-height: 0;
+}
+
+.tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  border: 2px solid var(--border);
+  border-radius: 4px;
+  background: var(--tile);
+  font-weight: 700;
+}
+
+/* A tile with a typed letter that has not been submitted yet. */
+.tile.filled {
+  border-color: var(--fg);
+}
+
+/* Coloured tiles and keys. */
+.correct {
+  background: var(--correct);
+}
+
+.present {
+  background: var(--present);
+}
+
+.absent {
+  background: var(--absent);
+}
+
+.tile.correct,
+.tile.present,
+.tile.absent {
+  color: #fff;
+  border-color: transparent;
+}
+
+/* Dark text on yellow is easier to read. */
+.tile.present,
+.key.present {
+  color: #222;
+}
+
+/* The flip animation when a guess is revealed. */
+.tile.flip {
+  animation: flip 0.6s ease forwards;
+}
+
+@keyframes flip {
+  0% {
+    transform: rotateX(0);
+  }
+
+  50% {
+    transform: rotateX(90deg);
+  }
+
+  100% {
+    transform: rotateX(0);
+  }
+}
+
+/* The on-screen keyboard. */
+#keyboard {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.key-row {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+}
+
+.key {
+  flex: 1;
+  min-width: 0;
+  max-width: 36px;
+  height: clamp(32px, 5.4dvh, 44px);
+}
+
+/* Enter and backspace are wider. */
+.key.wide-key {
+  max-width: 56px;
+  font-size: 0.75rem;
+}
+
+.key.correct,
+.key.absent {
+  color: #fff;
+}
+
+#stats-line {
+  flex: none;
+  margin: 4px 0 0;
+  font-size: 0.75rem;
+  opacity: 0.8;
+}
+
+/* ------------------------------------------------------------------------
+   Pop-ups: short message (toast) and the info card
+   ------------------------------------------------------------------------ */
+#toast {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 16px);
+  left: 50%;
+  z-index: 20;
+  padding: 10px 18px;
+  border-radius: 8px;
+  background: var(--fg);
+  color: var(--bg);
+  font-weight: 600;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 30%);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -20px);
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+#toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* The dark background behind the card. */
+#card {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgb(0 0 0 / 60%);
+}
+
+#card-content {
+  width: 100%;
+  max-width: 340px;
+  padding: 20px;
+  border-radius: 14px;
+  background: var(--tile);
+  color: var(--fg);
+  text-align: left;
+  box-shadow: 0 8px 30px rgb(0 0 0 / 40%);
+}
+
+#card-content h2 {
+  margin: 0 0 10px;
+  font-size: 1.3rem;
+}
+
+/* One "label ... value" line on the card. */
+.card-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.9rem;
+}
+
+.card-row b {
+  text-align: right;
+}
+
+.card-close {
+  margin-top: 12px;
+  padding: 10px 14px;
+  background: var(--correct);
+  color: #fff;
+}
+
+/* ------------------------------------------------------------------------
+   VIEW 3: settings
+   ------------------------------------------------------------------------ */
+#settings-view {
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 56px 16px;
+  text-align: center;
+}
+
+#settings-view h3 {
+  margin: 22px 0 6px;
+  font-size: 0.85rem;
+  font-weight: 400;
+  opacity: 0.75;
+}
+
+#settings-view #achievements-title {
+  margin: 24px 0 8px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  opacity: 1;
+}
+
+/* Theme and language buttons. */
+.button-group {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.button-group button {
+  min-width: 96px;
+  height: 46px;
+  padding: 0 12px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+}
+
+/* Theme buttons show the theme's colour, so their text must be readable. */
+#theme-buttons button {
+  color: #fff;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 70%);
+}
+
+/* Each theme button is coloured with its theme's colour. */
+#theme-buttons button[data-theme="light"] { background: #f5f7fa; }
+#theme-buttons button[data-theme="blue"] { background: #121a26; }
+#theme-buttons button[data-theme="black"] { background: #000000; }
+#theme-buttons button[data-theme="green"] { background: #0f2418; }
+#theme-buttons button[data-theme="purple"] { background: #1e1530; }
+#theme-buttons button[data-theme="red"] { background: #2a1216; }
+#theme-buttons button[data-theme="yellow"] { background: #f6d94a; }
+#theme-buttons button[data-theme="orange"] { background: #7a430f; }
+#theme-buttons button[data-theme="pink"] { background: #fbe3ee; }
+#theme-buttons button[data-theme="teal"] { background: #0f4b52; }
+#theme-buttons button[data-theme="brown"] { background: #5a3d26; }
+#theme-buttons button[data-theme="gray"] { background: #4a4a50; }
+#theme-buttons button[data-theme="sepia"] { background: #f3ead7; }
+
+/* Light colours need dark text. */
+#theme-buttons button[data-theme="light"],
+#theme-buttons button[data-theme="yellow"],
+#theme-buttons button[data-theme="pink"],
+#theme-buttons button[data-theme="sepia"] {
+  color: #222;
+  text-shadow: none;
+}
+
+.button-group button.selected {
+  outline: 3px solid var(--fg);
+  outline-offset: 2px;
+}
+
+/* On/off buttons for sound and colour-blind mode. */
+#option-buttons {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+#option-buttons button {
+  min-width: 220px;
+  height: 42px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+}
+
+#option-buttons button.selected {
+  border-color: var(--correct);
+}
+
+/* Achievements: locked ones are faded. */
+.achievement {
+  display: flex;
+  gap: 10px;
+  margin: 6px 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  text-align: left;
+  opacity: 0.55;
+}
+
+.achievement.unlocked {
+  opacity: 1;
+}
+
+.achievement small {
+  opacity: 0.75;
+}
+
+/* ------------------------------------------------------------------------
+   Footer with the settings button
+   ------------------------------------------------------------------------ */
+#footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 0 calc(env(safe-area-inset-bottom, 0px) + 16px);
+}
+
+#settings-button {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  font-size: 24px;
+  line-height: 1;
+  opacity: 0.85;
+}
+
+#credits {
+  margin: 8px 0 0;
+  font-size: 0.75rem;
+  opacity: 0.65;
+}

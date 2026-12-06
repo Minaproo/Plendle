@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Plendle</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!--
+    This file is only the skeleton of the page. The content is filled in by
+    the scripts at the bottom of this file.
+
+    Texts: an element with data-i18n="key" gets its text from the language
+    files in lang/ (e.g. data-i18n="giveUp" uses the giveUp text).
+    data-i18n-label="key" does the same for the aria-label and title of a
+    button that only shows a symbol.
+
+    The page has three views. Only one is visible at a time; the others have
+    the hidden attribute. js/main.js switches between them.
+  -->
+
+  <!-- Red bar for error messages, e.g. a mistake in a game file. -->
+  <div id="error-bar" role="alert" hidden></div>
+
+  <!-- Buttons in the top left corner. -->
+  <button type="button" id="home-button" class="corner-button" data-i18n-label="menu" hidden>☰</button>
+  <button type="button" id="back-button" class="corner-button" data-i18n-label="back" hidden>←</button>
+
+  <!-- VIEW 1: the main menu. The game buttons are added by js/main.js. -->
+  <section id="menu-view">
+    <h1 id="menu-title" data-i18n="menuTitle">Random stuff for transportation nerdos</h1>
+    <div id="menu-list"></div>
+  </section>
+
+  <!-- VIEW 2: the game. The same view is used for every game. -->
+  <main id="game-view" hidden>
+    <h2 id="game-title">PLENDLE</h2>
+    <p id="game-subtitle" class="subtitle"></p>
+
+    <!-- Endless / daily challenge, and the category. -->
+    <div id="game-options">
+      <select id="mode-select" data-i18n-label="modeLabel"></select>
+      <select id="category-select" data-i18n-label="categoryLabel"></select>
+    </div>
+
+    <p id="message" aria-live="polite"></p>
+
+    <!-- The letter grid and the buttons next to it. -->
+    <div id="board-area">
+      <div id="grid"></div>
+      <div id="side-buttons">
+        <button type="button" id="give-up-button" data-i18n="giveUp">Give up</button>
+        <button type="button" id="hint-button" data-i18n="hint">Hint</button>
+        <button type="button" id="next-button" data-i18n="next" hidden>Next ▶</button>
+        <button type="button" id="info-button" data-i18n="info" hidden>Info</button>
+      </div>
+    </div>
+
+    <!-- The on-screen keyboard. The keys are added by js/board.js. -->
+    <div id="keyboard"></div>
+
+    <p id="stats-line"></p>
+  </main>
+
+  <!-- VIEW 3: settings. The buttons are added by js/settings.js. -->
+  <section id="settings-view" hidden>
+    <h2 id="settings-title" data-i18n="settingsTitle">SETTINGS</h2>
+    <h3 data-i18n="backgroundColour">Background colour</h3>
+    <div id="theme-buttons" class="button-group"></div>
+    <h3 data-i18n="language">Language</h3>
+    <div id="language-buttons" class="button-group"></div>
+    <h3 data-i18n="options">Options</h3>
+    <div id="option-buttons"></div>
+    <h3 id="achievements-title">Achievements</h3>
+    <div id="achievements-list"></div>
+  </section>
+
+  <footer id="footer">
+    <button type="button" id="settings-button" data-i18n-label="settingsButton">⚙</button>
+    <p id="credits" data-i18n="credits">Made by Aarni Lehmusvaara</p>
+  </footer>
+
+  <!-- Short pop-up message, e.g. "Not enough characters". -->
+  <div id="toast" role="status"></div>
+
+  <!-- Info card shown at the end of a round. -->
+  <div id="card" hidden>
+    <div id="card-content"></div>
+  </div>
+
+  <!--
+    The scripts. The order matters:
+    1. engine.js first, because it creates the App object the others use.
+    2. The language files. Their order is the order of the language buttons.
+    3. The other parts of the program.
+    4. games/list.js, the list of game files.
+    5. main.js last: it loads the game files and starts everything.
+  -->
+  <script src="js/engine.js"></script>
+  <script src="lang/en.js"></script>
+  <script src="lang/fi.js"></script>
+  <script src="lang/de.js"></script>
+  <script src="lang/sv.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/extras.js"></script>
+  <script src="js/board.js"></script>
+  <script src="games/list.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
